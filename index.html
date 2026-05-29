@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PR Email Builder — AFA Technologies</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue: #4472C4;
+    --blue-light: #deeaf6;
+    --blue-mid: #b8d0ed;
+    --gray-bg: #f5f6f8;
+    --gray-border: #d0d4da;
+    --gray-header: #cccccc;
+    --silver: silver;
+    --white: #ffffff;
+    --text: #1a1a1a;
+    --text-muted: #666;
+    --green: #2e7d32;
+    --green-bg: #e8f5e9;
+    --red: #c62828;
+    --red-bg: #ffebee;
+    --orange-bg: #fff8e1;
+    --orange: #e65100;
+    --radius: 10px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--gray-bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--blue);
+    color: white;
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  header .logo { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+  header .subtitle { font-size: 13px; opacity: 0.85; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 24px 24px 60px; }
+
+  /* API Key banner */
+  .api-banner {
+    background: var(--orange-bg);
+    border: 1.5px solid #ffcc02;
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .api-banner .icon { font-size: 20px; flex-shrink: 0; }
+  .api-banner p { font-size: 13px; color: var(--orange); flex: 1; line-height: 1.5; }
+  .api-banner input {
+    border: 1px solid var(--gray-border);
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-size: 13px;
+    width: 340px;
+    font-family: monospace;
+  }
+  .api-banner .save-btn {
+    background: var(--orange);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-size: 13px;
+    cursor: pointer;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .api-banner .save-btn:hover { opacity: 0.88; }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 20px;
+    background: var(--white);
+    border: 1px solid var(--gray-border);
+    border-radius: var(--radius);
+    padding: 5px;
+    width: fit-content;
+    box-shadow: var(--shadow);
+  }
+  .tab {
+    padding: 9px 22px;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .tab:hover { background: var(--gray-bg); color: var(--text); }
+  .tab.active { background: var(--blue); color: white; }
+  .tab .badge {
+    background: rgba(255,255,255,0.3);
+    border-radius: 10px;
+    padding: 1px 7px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .tab:not(.active) .badge { background: var(--blue-light); color: var(--blue); }
+
+  /* Cards */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--gray-border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--gray-border);
+  }
+
+  /* Grid */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .grid4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 12px; }
+  @media(max-width: 700px) { .grid2,.grid3,.grid4 { grid-template-columns: 1fr 1fr; } }
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .field input, .field select, .field textarea {
+    border: 1px solid var(--gray-border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-family: inherit;
+    transition: border-color 0.15s;
+    background: white;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(68,114,196,0.12);
+  }
+
+  /* Upload zone */
+  .upload-area {
+    border: 2px dashed var(--gray-border);
+    border-radius: var(--radius);
+    padding: 32px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--gray-bg);
+    position: relative;
+  }
+  .upload-area:hover, .upload-area.drag { border-color: var(--blue); background: var(--blue-light); }
+  .upload-area.has-img { border-color: #43a047; background: var(--green-bg); border-style: solid; }
+  .upload-area .icon { font-size: 40px; margin-bottom: 10px; }
+  .upload-area h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+  .upload-area p { font-size: 13px; color: var(--text-muted); }
+  .upload-area img#previewImg {
+    max-width: 100%;
+    max-height: 200px;
+    border-radius: 8px;
+    margin-top: 14px;
+    border: 1px solid var(--gray-border);
+  }
+
+  .paste-hint {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .paste-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 7px;
+    border: 1.5px solid var(--blue);
+    background: var(--blue-light);
+    color: var(--blue);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .paste-btn:hover { background: var(--blue); color: white; }
+  .or-divider { font-size: 13px; color: var(--text-muted); display: flex; align-items: center; }
+  .browse-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 7px;
+    border: 1.5px solid var(--gray-border);
+    background: white;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .browse-btn:hover { border-color: var(--blue); color: var(--blue); }
+
+  /* Status */
+  .status {
+    margin-top: 12px;
+    padding: 11px 16px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 500;
+    display: none;
+    align-items: center;
+    gap: 10px;
+  }
+  .status.show { display: flex; }
+  .status.loading { background: var(--orange-bg); color: var(--orange); }
+  .status.success { background: var(--green-bg); color: var(--green); }
+  .status.error { background: var(--red-bg); color: var(--red); }
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 18px;
+    border-radius: 7px;
+    border: 1px solid var(--gray-border);
+    background: white;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .btn:hover { background: var(--gray-bg); border-color: #aaa; }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--blue); border-color: var(--blue); color: white; font-weight: 600; }
+  .btn-primary:hover { background: #3561b0; border-color: #3561b0; }
+  .btn-success { background: var(--green); border-color: var(--green); color: white; font-weight: 600; }
+  .btn-success:hover { background: #1b5e20; }
+  .btn-danger { background: var(--red-bg); border-color: #ef9a9a; color: var(--red); font-size: 12px; padding: 4px 10px; }
+  .btn-danger:hover { background: #ffcdd2; }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+  .btn-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+
+  /* BOM table editor */
+  .bom-header {
+    display: grid;
+    grid-template-columns: 60px 90px 1fr 150px 55px 60px 90px;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0 0 8px;
+    border-bottom: 1.5px solid var(--gray-border);
+    margin-bottom: 8px;
+  }
+  .bom-row {
+    display: grid;
+    grid-template-columns: 60px 90px 1fr 150px 55px 60px 90px;
+    gap: 6px;
+    margin-bottom: 6px;
+    align-items: center;
+  }
+  .bom-row input {
+    border: 1px solid var(--gray-border);
+    border-radius: 5px;
+    padding: 5px 7px;
+    font-size: 12px;
+    font-family: inherit;
+    width: 100%;
+    background: white;
+  }
+  .bom-row input:focus { outline: none; border-color: var(--blue); }
+  .bom-row.is-parent { background: var(--blue-light); border-radius: 6px; padding: 2px 0; }
+  .bom-row.is-parent input { background: var(--blue-light); }
+  .bom-row.is-child { margin-left: 22px; background: #f9f9f9; border-radius: 6px; padding: 2px 0; }
+  .row-num { font-size: 12px; font-weight: 600; padding: 0 4px; color: var(--text-muted); }
+  .row-num.parent-num { color: var(--blue); font-weight: 700; }
+
+  /* Notice */
+  .notice {
+    font-size: 12px;
+    color: var(--text-muted);
+    background: var(--gray-bg);
+    border-radius: 6px;
+    padding: 9px 13px;
+    margin-top: 10px;
+    line-height: 1.6;
+  }
+  kbd {
+    background: white;
+    border: 1px solid var(--gray-border);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 11px;
+    font-family: monospace;
+  }
+
+  /* Preview */
+  .preview-wrap {
+    background: white;
+    border: 1px solid var(--gray-border);
+    border-radius: var(--radius);
+    padding: 20px;
+    max-height: 600px;
+    overflow: auto;
+    font-size: 12px;
+  }
+
+  /* Steps */
+  .steps { display: flex; flex-direction: column; gap: 14px; }
+  .step { display: flex; align-items: flex-start; gap: 14px; }
+  .step-num {
+    min-width: 28px; height: 28px;
+    background: var(--blue);
+    color: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; flex-shrink: 0;
+  }
+  .step-body { padding-top: 4px; }
+  .step-body strong { font-size: 14px; display: block; margin-bottom: 3px; }
+  .step-body p { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+
+  /* Panes */
+  .pane { display: none; }
+  .pane.active { display: block; }
+
+  /* Instruction box */
+  .info-box {
+    background: var(--blue-light);
+    border: 1px solid var(--blue-mid);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 18px;
+  }
+  .info-box h3 { font-size: 14px; color: var(--blue); margin-bottom: 8px; }
+
+  /* Extract btn large */
+  .extract-btn {
+    width: 100%;
+    margin-top: 14px;
+    padding: 13px;
+    font-size: 15px;
+    font-weight: 700;
+    background: var(--blue);
+    border: none;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .extract-btn:hover { background: #3561b0; }
+  .extract-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">PR Email Builder</div>
+    <div class="subtitle">AFA Technologies — T-Job Announcement Generator</div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- API Key Banner -->
+  <div class="api-banner" id="apiBanner">
+    <div class="icon">🔑</div>
+    <p><strong>One-time setup:</strong> Enter your Anthropic API key so the app can read screenshots. It's saved in your browser only and never shared.</p>
+    <input type="password" id="apiKeyInput" placeholder="sk-ant-api03-..." autocomplete="off">
+    <button class="save-btn" onclick="saveApiKey()">Save Key</button>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" id="tab-upload" onclick="switchTab('upload')">
+      📷 Upload Photo
+    </button>
+    <button class="tab" id="tab-form" onclick="switchTab('form')">
+      ✏️ Edit Form <span class="badge" id="itemCountBadge">0</span>
+    </button>
+    <button class="tab" id="tab-preview" onclick="switchTab('preview')">
+      📧 Preview &amp; Copy
+    </button>
+  </div>
+
+  <!-- PANE: Upload -->
+  <div class="pane active" id="pane-upload">
+    <div class="info-box">
+      <h3>📋 How to use</h3>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <strong>Take screenshots of your PR/BOM screen</strong>
+            <p>Windows: <kbd>Win+Shift+S</kbd> &nbsp;|&nbsp; Mac: <kbd>Cmd+Shift+4</kbd> — image goes to clipboard. If your BOM list is long, take multiple screenshots — one per page.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <strong>Paste screenshots below</strong>
+            <p>Press <kbd>Ctrl+V</kbd> anywhere on the page, or use the Paste / Browse buttons. Repeat for each screenshot — all appear as numbered thumbnails.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <strong>Click "Read All Photos &amp; Fill Form"</strong>
+            <p>The AI reads every photo in order and merges all BOM rows into one complete list. Then go to Preview &amp; Copy to paste into Outlook.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Screenshots — add as many as needed</div>
+
+      <div class="paste-hint">
+        <button class="paste-btn" onclick="pasteFromClipboard()">
+          📋 Paste from clipboard (Ctrl+V)
+        </button>
+        <span class="or-divider">or</span>
+        <button class="browse-btn" onclick="document.getElementById('fileIn').click()">
+          📁 Browse files
+        </button>
+        <input type="file" id="fileIn" accept="image/*" multiple style="display:none" onchange="handleFiles(this.files)">
+      </div>
+
+      <!-- Drop zone -->
+      <div class="upload-area" id="dropZone"
+           ondragover="event.preventDefault();this.classList.add('drag')"
+           ondragleave="this.classList.remove('drag')"
+           ondrop="handleDrop(event)"
+           onclick="document.getElementById('fileIn').click()"
+           style="margin-bottom:14px">
+        <div class="icon">📂</div>
+        <h3>Drop screenshots here or click to browse</h3>
+        <p>Each paste or drop adds a new photo to the list below</p>
+      </div>
+
+      <!-- Thumbnails grid -->
+      <div id="thumbGrid" style="display:none;margin-bottom:14px">
+        <div style="font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px">
+          Added screenshots — <span id="photoCount">0</span> photo(s)
+        </div>
+        <div id="thumbList" style="display:flex;flex-wrap:wrap;gap:10px"></div>
+      </div>
+
+      <button class="extract-btn" id="extractBtn" disabled onclick="extractData()">
+        ✨ Read All Photos &amp; Fill Form
+      </button>
+
+      <div class="status" id="statusBar"></div>
+
+      <div class="notice">
+        💡 <strong>Long BOM lists?</strong> Just keep pasting screenshots — each one is added to the queue. The app reads them in order (top to bottom) and merges all rows into one list. Job info (PR number, PO date etc.) is read from the first photo.
+      </div>
+    </div>
+  </div>
+
+  <!-- PANE: Form -->
+  <div class="pane" id="pane-form">
+    <div class="card">
+      <div class="card-title">Job Info Table</div>
+      <div class="grid2">
+        <div class="field"><label>Cust. PO #</label><input id="fPO"></div>
+        <div class="field"><label>Cust. PO Date</label><input id="fPODate"></div>
+        <div class="field"><label>Customer</label><input id="fCustomer"></div>
+        <div class="field"><label>AFA Quotation No</label><input id="fQuote"></div>
+        <div class="field"><label>New Job // Intranet ID</label><input id="fIntranet"></div>
+        <div class="field"><label>Engineer in Charge</label><input id="fEngineer"></div>
+        <div class="field"><label>Status</label><input id="fStatus" value="In Progress"></div>
+        <div class="field"><label>In House Assembly Required</label><input id="fAssembly" value="-"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">PR &amp; Delivery Details</div>
+      <div class="grid3">
+        <div class="field"><label>PR Number</label><input id="fPR"></div>
+        <div class="field"><label>Estimate Delivery Date</label><input id="fDelivery"></div>
+        <div class="field"><label>Announcement Date</label><input id="fAnnDate"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">BOM Line Items</div>
+      <div class="bom-header">
+        <span>No.</span><span>AFA Code</span><span>Parts Description</span>
+        <span>Drawing / Part No</span><span>Qty</span><span>UOM</span><span>Actions</span>
+      </div>
+      <div id="bomList"></div>
+      <div class="btn-row">
+        <button class="btn" onclick="addItem(false)">＋ Standalone item</button>
+        <button class="btn" onclick="addItem(true)">＋ Parent item</button>
+      </div>
+      <div class="notice">
+        ⭐ <strong>Parent rows</strong> are highlighted in blue. Click <strong>"+child"</strong> on a parent to add sub-items underneath it.
+        Numbering is automatic: parent = 13, children = 13.1, 13.2, etc.
+      </div>
+    </div>
+
+    <div class="btn-row" style="margin-bottom:30px">
+      <button class="btn btn-primary" onclick="switchTab('preview')">Preview Email →</button>
+      <button class="btn" onclick="switchTab('upload')">← Back to Upload</button>
+    </div>
+  </div>
+
+  <!-- PANE: Preview -->
+  <div class="pane" id="pane-preview">
+    <div class="card">
+      <div class="card-title">Ready to Send</div>
+      <div class="btn-row" style="margin-top:0;margin-bottom:16px">
+        <button class="btn btn-success" id="copyBtn" onclick="copyHtml()">📋 Copy &amp; paste into Outlook</button>
+        <button class="btn" onclick="switchTab('form')">← Back to form</button>
+      </div>
+      <div class="notice" style="margin-bottom:14px">
+        Click the button above → open Outlook → compose new email → click into the body → press <kbd>Ctrl+V</kbd>. The tables will appear fully formatted — <strong>not as raw code</strong>.
+      </div>
+      <div class="preview-wrap" id="previewBox"></div>
+    </div>
+  </div>
+
+</div>
+
+<script type="module">
+// ─── State ──────────────────────────────────────────────
+let items = [];
+let photos = []; // array of { base64, mime, dataUrl }
+
+// ─── API Key ────────────────────────────────────────────
+function saveApiKey() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  if (!key.startsWith('sk-')) { alert('Please enter a valid Anthropic API key starting with sk-'); return; }
+  localStorage.setItem('afa_api_key', key);
+  document.getElementById('apiBanner').style.display = 'none';
+  document.getElementById('apiKeyInput').value = '';
+  showStatus('success', '✓ API key saved. You can now read screenshots.');
+}
+
+function getApiKey() { return localStorage.getItem('afa_api_key') || ''; }
+
+window.addEventListener('load', () => {
+  if (getApiKey()) document.getElementById('apiBanner').style.display = 'none';
+});
+
+// ─── Tabs ────────────────────────────────────────────────
+function switchTab(t) {
+  ['upload','form','preview'].forEach(x => {
+    document.getElementById('pane-'+x).classList.toggle('active', x===t);
+    document.getElementById('tab-'+x).classList.toggle('active', x===t);
+  });
+  if (t==='preview') buildPreview();
+  updateBadge();
+}
+
+function updateBadge(badCount) {
+  let total = 0;
+  items.forEach(i => { total++; if(i.children) total += i.children.length; });
+  const badge = document.getElementById('itemCountBadge');
+  if (badCount === undefined) {
+    badCount = 0;
+    items.forEach(i => {
+      if (!codeValid(i.code)) badCount++;
+      (i.children||[]).forEach(c => { if (!codeValid(c.code)) badCount++; });
+    });
+  }
+  if (badCount > 0) {
+    badge.textContent = `${total} items · ⚠ ${badCount} bad code${badCount>1?'s':''}`;
+    badge.style.background = '#c62828';
+    badge.style.color = 'white';
+  } else {
+    badge.textContent = total;
+    badge.style.background = '';
+    badge.style.color = '';
+  }
+}
+
+// ─── Paste / Drop / File ────────────────────────────────
+document.addEventListener('paste', e => {
+  const its = e.clipboardData && e.clipboardData.items;
+  if (!its) return;
+  for (const it of its) {
+    if (it.type.startsWith('image/')) { e.preventDefault(); loadBlob(it.getAsFile()); return; }
+  }
+});
+
+function pasteFromClipboard() {
+  if (navigator.clipboard && navigator.clipboard.read) {
+    navigator.clipboard.read().then(clipItems => {
+      for (const item of clipItems) {
+        const t = item.types.find(x => x.startsWith('image/'));
+        if (t) { item.getType(t).then(b => loadBlob(b)); return; }
+      }
+      showStatus('error', 'No image in clipboard. Take a screenshot first, then try again.');
+    }).catch(() => showStatus('error', 'Could not read clipboard. Try pressing Ctrl+V directly on the page instead.'));
+  } else {
+    showStatus('loading', 'Press Ctrl+V anywhere on the page to paste your screenshot.');
+  }
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('dropZone').classList.remove('drag');
+  const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+  files.forEach(f => loadBlob(f));
+}
+
+function handleFiles(fileList) {
+  Array.from(fileList).filter(f => f.type.startsWith('image/')).forEach(f => loadBlob(f));
+}
+
+function loadBlob(blob) {
+  const mime = blob.type || 'image/png';
+  const reader = new FileReader();
+  reader.onload = e => {
+    const dataUrl = e.target.result;
+    const base64 = dataUrl.split(',')[1];
+    photos.push({ base64, mime, dataUrl });
+    renderThumbs();
+    document.getElementById('extractBtn').disabled = false;
+    showStatus('success', `✓ Photo ${photos.length} added. Paste more screenshots or click "Read All Photos & Fill Form".`);
+  };
+  reader.readAsDataURL(blob);
+}
+
+function renderThumbs() {
+  const grid = document.getElementById('thumbGrid');
+  const list = document.getElementById('thumbList');
+  const count = document.getElementById('photoCount');
+  count.textContent = photos.length;
+  grid.style.display = photos.length > 0 ? 'block' : 'none';
+  list.innerHTML = '';
+  photos.forEach((p, i) => {
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'position:relative;display:inline-block';
+    wrap.innerHTML = `
+      <img src="${p.dataUrl}" style="height:110px;max-width:180px;object-fit:cover;border-radius:8px;border:2px solid var(--blue);display:block">
+      <div style="position:absolute;top:-8px;left:-8px;background:var(--blue);color:white;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700">${i+1}</div>
+      <button onclick="removePhoto(${i})" style="position:absolute;top:-8px;right:-8px;background:#c62828;color:white;border:none;border-radius:50%;width:22px;height:22px;cursor:pointer;font-size:13px;line-height:1;padding:0">✕</button>`;
+    list.appendChild(wrap);
+  });
+}
+
+function removePhoto(i) {
+  photos.splice(i, 1);
+  renderThumbs();
+  if (photos.length === 0) {
+    document.getElementById('extractBtn').disabled = true;
+    showStatus('', '');
+  } else {
+    showStatus('success', `${photos.length} photo(s) ready.`);
+  }
+}
+
+// ─── Extract ─────────────────────────────────────────────
+async function extractData() {
+  const key = getApiKey();
+  if (!key) {
+    document.getElementById('apiBanner').style.display = 'flex';
+    document.getElementById('apiKeyInput').focus();
+    showStatus('error', 'Please enter your API key first (see yellow banner above).');
+    return;
+  }
+  if (photos.length === 0) { showStatus('error', 'Please add at least one screenshot first.'); return; }
+
+  const btn = document.getElementById('extractBtn');
+  btn.disabled = true;
+
+  const buildPrompt = (isFirst, badCodes) => {
+    const retryNote = badCodes.length > 0
+      ? `\n\nCORRECTION NEEDED: Your previous reading returned these codes with fewer than 8 digits which is WRONG: ${badCodes.map(b=>`"${b.code}" for row "${b.desc}"`).join('; ')}. Re-read those cells carefully — all AFA codes are exactly 8 digits.`
+      : '';
+    const headerNote = isFirst
+      ? `This is the FIRST screenshot — read the job header fields (prNumber, intranetId, poNumber, poDate, quotationNo, deliveryDate, announcementDate) from it as well as all BOM rows visible.`
+      : `This is a CONTINUATION screenshot showing MORE BOM rows for the same PR. Only read the BOM rows — set all header fields to empty string "" since they were already captured from the first photo.`;
+    return `You are reading a screenshot from a manufacturing ERP system showing a PR and BOM table.
+
+${headerNote}
+
+Return ONLY valid JSON — no markdown fences, no explanation, no extra text:
+{
+  "prNumber": "PR number e.g. PR37136 — empty string if not first photo",
+  "intranetId": "Job Number e.g. T52126.2 — empty string if not first photo",
+  "customer": "",
+  "engineer": "",
+  "poNumber": "customer PO number — empty string if not first photo",
+  "poDate": "dd/mm/yyyy — empty string if not first photo",
+  "quotationNo": "AFA quotation number — empty string if not first photo",
+  "deliveryDate": "dd/mm/yyyy — empty string if not first photo",
+  "announcementDate": "creation date dd/mm/yyyy — empty string if not first photo",
+  "rows": [
+    {
+      "no": "row number as shown",
+      "code": "AFA product code — MUST be exactly 8 digits",
+      "desc": "full part description, no code number",
+      "parentCode": "8-digit number from Parent column, empty string if blank",
+      "parentDesc": "description text from Parent column after the code, empty string if blank",
+      "partNo": "Part Number or Material req size, empty string if blank",
+      "qty": "quantity as string",
+      "uom": "pcs"
+    }
+  ]
+}
+
+RULES:
+1. Read EVERY BOM row visible in this screenshot. Do not skip any.
+2. AFA CODE: The Product column starts with an 8-digit number then a space then the description. The code is ALWAYS exactly 8 digits (e.g. 10001312, 80003236, 50000561). If you read fewer than 8 digits, re-read — you made an error.
+3. PARENT COLUMN: e.g. "[50000561] OPS752 Cutter Reciprocating Gear Set" → parentCode = "50000561", parentDesc = "OPS752 Cutter Reciprocating Gear Set". If blank → both empty string.
+4. partNo = "Part Number" or "Material req size" column value.
+5. qty = Quantity column value.${retryNote}`;
+  };
+
+  const callApi = async (photo, prompt) => {
+    const key = getApiKey();
+
+    // Load Anthropic SDK from CDN (works from file://, supports dangerouslyAllowBrowser)
+    if (!window._AnthropicSDK) {
+      const mod = await import('https://esm.sh/@anthropic-ai/sdk@0.39.0');
+      window._AnthropicSDK = mod.default;
+    }
+    const client = new window._AnthropicSDK({ apiKey: key, dangerouslyAllowBrowser: true });
+    const response = await client.messages.create({
+      model: 'claude-sonnet-4-5-20250929',
+      max_tokens: 4000,
+      messages: [{ role: 'user', content: [
+        { type: 'image', source: { type: 'base64', media_type: photo.mime, data: photo.base64 } },
+        { type: 'text', text: prompt }
+      ]}]
+    });
+
+    const raw = response.content.filter(b => b.type === 'text').map(b => b.text).join('');
+    return JSON.parse(raw.replace(/```json|```/g, '').trim());
+  };
+
+  const findBadCodes = (result) => (result.rows||[]).filter(r => r.code && !/^\d{8}$/.test(r.code.trim()));
+
+  try {
+    // Read each photo one by one
+    let mergedHeader = {};
+    let allRows = [];
+
+    for (let i = 0; i < photos.length; i++) {
+      const isFirst = i === 0;
+      btn.innerHTML = `<div class="spinner" style="border-color:rgba(255,255,255,0.4);border-top-color:white"></div> Reading photo ${i+1} of ${photos.length}...`;
+      showStatus('loading', `Reading photo ${i+1} of ${photos.length}...`);
+
+      let result = await callApi(photos[i], buildPrompt(isFirst, []));
+      let bad = findBadCodes(result);
+
+      if (bad.length > 0) {
+        showStatus('loading', `Photo ${i+1}: found ${bad.length} code(s) with wrong digit count — re-reading...`);
+        result = await callApi(photos[i], buildPrompt(isFirst, bad));
+        bad = findBadCodes(result);
+      }
+
+      // Capture header from first photo
+      if (isFirst) {
+        mergedHeader = {
+          prNumber: result.prNumber || '',
+          intranetId: result.intranetId || '',
+          poNumber: result.poNumber || '',
+          poDate: result.poDate || '',
+          quotationNo: result.quotationNo || '',
+          deliveryDate: result.deliveryDate || '',
+          announcementDate: result.announcementDate || ''
+        };
+      }
+
+      // Merge rows — skip duplicate row numbers already seen
+      const existingNos = new Set(allRows.map(r => r.no));
+      (result.rows||[]).forEach(r => {
+        if (!existingNos.has(r.no)) { allRows.push(r); existingNos.add(r.no); }
+      });
+    }
+
+    // Group all rows into parent/child structure
+    const merged = { ...mergedHeader, rows: allRows };
+    const parsed = groupRows(merged);
+    fillForm(parsed);
+
+    // Count all items
+    let count = 0, badCount = 0;
+    (parsed.items||[]).forEach(i => {
+      count++; if (!codeValid(i.code)) badCount++;
+      (i.children||[]).forEach(c => { count++; if (!codeValid(c.code)) badCount++; });
+    });
+
+    if (badCount > 0) {
+      showStatus('error', `⚠ Filled ${count} items from ${photos.length} photo(s) but ${badCount} AFA code(s) may still be wrong — fix them in Edit Form tab.`);
+    } else {
+      showStatus('success', `✓ Done! ${count} items extracted from ${photos.length} photo(s) — all AFA codes are 8 digits.`);
+    }
+
+    btn.innerHTML = '✨ Re-read All Photos & Fill Form';
+    btn.disabled = false;
+    setTimeout(() => switchTab('form'), 1400);
+
+  } catch(err) {
+    showStatus('error', '✗ Error: ' + err.message);
+    btn.innerHTML = '✨ Read All Photos & Fill Form';
+    btn.disabled = false;
+  }
+}
+
+function showStatus(type, msg) {
+  const bar = document.getElementById('statusBar');
+  bar.className = 'status' + (type ? ' show ' + type : '');
+  bar.innerHTML = type==='loading' ? `<div class="spinner"></div> ${msg}` : msg;
+}
+
+// ─── Group flat rows into parent/child structure ──────────
+function groupRows(parsed) {
+  const flatRows = parsed.rows || [];
+  const parentCodes = new Set(flatRows.map(r => r.parentCode).filter(p => p && p.trim().length >= 8));
+
+  const parentMap = {};
+  parentCodes.forEach(pc => {
+    const ownRow = flatRows.find(r => r.code === pc);
+    if (ownRow) {
+      parentMap[pc] = { row: ownRow, children: [] };
+    } else {
+      const firstChild = flatRows.find(r => r.parentCode === pc);
+      const desc = (firstChild && firstChild.parentDesc) ? firstChild.parentDesc.trim() : '';
+      parentMap[pc] = {
+        row: { no: '', code: pc, desc, parentCode: '', partNo: '', qty: '1', uom: 'pcs', synthesised: true },
+        children: []
+      };
+    }
+  });
+
+  flatRows.forEach(r => {
+    if (r.parentCode && parentMap[r.parentCode]) parentMap[r.parentCode].children.push(r);
+  });
+
+  const usedCodes = new Set();
+  const result = [];
+
+  flatRows.forEach(r => {
+    if (r.parentCode && parentMap[r.parentCode]) return;
+    if (usedCodes.has(r.code)) return;
+    if (parentMap[r.code]) {
+      usedCodes.add(r.code);
+      result.push({ isParent: true, code: r.code, desc: r.desc, partNo: r.partNo, qty: r.qty, uom: r.uom,
+        children: parentMap[r.code].children.map(c => ({ code: c.code, desc: c.desc, partNo: c.partNo, qty: c.qty, uom: c.uom })) });
+    } else {
+      usedCodes.add(r.code);
+      result.push({ isParent: false, code: r.code, desc: r.desc, partNo: r.partNo, qty: r.qty, uom: r.uom, children: [] });
+    }
+  });
+
+  // Insert synthesised parents at correct position
+  Object.entries(parentMap).filter(([pc, e]) => e.row.synthesised && !usedCodes.has(pc)).forEach(([pc, entry]) => {
+    usedCodes.add(pc);
+    const firstChildIdx = flatRows.findIndex(r => r.parentCode === pc);
+    let insertPos = 0;
+    for (let i = 0; i < firstChildIdx; i++) {
+      const r = flatRows[i];
+      if (!r.parentCode || !parentMap[r.parentCode]) insertPos++;
+    }
+    result.splice(insertPos, 0, { isParent: true, code: pc, desc: entry.row.desc, partNo: '', qty: '1', uom: 'pcs',
+      children: entry.children.map(c => ({ code: c.code, desc: c.desc, partNo: c.partNo, qty: c.qty, uom: c.uom })) });
+  });
+
+  return { ...parsed, items: result };
+}
+
+// ─── Fill Form ───────────────────────────────────────────
+function fillForm(d) {
+  const s = (id, v) => { const el = document.getElementById(id); if (el && v) el.value = v; };
+  s('fPR', d.prNumber);
+  s('fIntranet', d.intranetId);
+  s('fPO', d.poNumber);
+  s('fPODate', d.poDate);
+  s('fQuote', d.quotationNo);
+  s('fDelivery', d.deliveryDate);
+  s('fAnnDate', d.announcementDate);
+  items = (d.items||[]).map(it => ({
+    isParent: !!it.isParent,
+    code: it.code||'',
+    desc: it.desc||'',
+    partNo: it.partNo||'',
+    qty: String(it.qty||''),
+    uom: it.uom||'pcs',
+    children: (it.children||[]).map(c => ({
+      code: c.code||'', desc: c.desc||'', partNo: c.partNo||'',
+      qty: String(c.qty||''), uom: c.uom||'pcs'
+    }))
+  }));
+  renderBom();
+  updateBadge();
+}
+
+// ─── BOM Render ──────────────────────────────────────────
+function codeValid(code) { return /^\d{8}$/.test((code||'').trim()); }
+
+function renderBom() {
+  const list = document.getElementById('bomList');
+  list.innerHTML = '';
+  let dn = 0;
+  let totalBad = 0;
+
+  items.forEach((item, idx) => {
+    dn++;
+    const bad = !codeValid(item.code);
+    if (bad) totalBad++;
+    const row = document.createElement('div');
+    row.className = 'bom-row' + (item.isParent ? ' is-parent' : '');
+    const codeStyle = bad ? 'border-color:#c62828;background:#fff0f0;' : '';
+    const badgeHtml = bad ? `<span style="font-size:10px;background:#c62828;color:white;border-radius:3px;padding:1px 5px;margin-left:4px" title="AFA code must be exactly 8 digits">⚠ ${(item.code||'').length} digits</span>` : '';
+    row.innerHTML = `
+      <span class="row-num ${item.isParent?'parent-num':''}">${dn}${item.isParent?'*':''}</span>
+      <div style="display:flex;align-items:center;gap:3px">
+        <input value="${esc(item.code)}" onchange="items[${idx}].code=this.value;renderBom()" placeholder="8-digit code" style="${codeStyle}">
+        ${badgeHtml}
+      </div>
+      <input value="${esc(item.desc)}" onchange="items[${idx}].desc=this.value" placeholder="Description">
+      <input value="${esc(item.partNo)}" onchange="items[${idx}].partNo=this.value" placeholder="Part No">
+      <input value="${esc(item.qty)}" onchange="items[${idx}].qty=this.value" placeholder="Qty">
+      <input value="${esc(item.uom)}" onchange="items[${idx}].uom=this.value" placeholder="UOM">
+      <div style="display:flex;gap:4px;flex-wrap:wrap">
+        ${item.isParent ? `<button class="btn" style="font-size:11px;padding:3px 8px" onclick="addChild(${idx})">+child</button>` : ''}
+        <button class="btn btn-danger" onclick="removeItem(${idx})">✕</button>
+      </div>`;
+    list.appendChild(row);
+
+    if (item.isParent && item.children) {
+      item.children.forEach((c, ci) => {
+        const cbad = !codeValid(c.code);
+        if (cbad) totalBad++;
+        const cr = document.createElement('div');
+        cr.className = 'bom-row is-child';
+        const ccodeStyle = cbad ? 'border-color:#c62828;background:#fff0f0;' : '';
+        const cbadgeHtml = cbad ? `<span style="font-size:10px;background:#c62828;color:white;border-radius:3px;padding:1px 5px;margin-left:4px" title="AFA code must be exactly 8 digits">⚠ ${(c.code||'').length} digits</span>` : '';
+        cr.innerHTML = `
+          <span class="row-num" style="color:var(--blue)">${dn}.${ci+1}</span>
+          <div style="display:flex;align-items:center;gap:3px">
+            <input value="${esc(c.code)}" onchange="items[${idx}].children[${ci}].code=this.value;renderBom()" placeholder="8-digit code" style="${ccodeStyle}">
+            ${cbadgeHtml}
+          </div>
+          <input value="${esc(c.desc)}" onchange="items[${idx}].children[${ci}].desc=this.value" placeholder="Description">
+          <input value="${esc(c.partNo)}" onchange="items[${idx}].children[${ci}].partNo=this.value" placeholder="Part No">
+          <input value="${esc(c.qty)}" onchange="items[${idx}].children[${ci}].qty=this.value" placeholder="Qty">
+          <input value="${esc(c.uom)}" onchange="items[${idx}].children[${ci}].uom=this.value" placeholder="UOM">
+          <button class="btn btn-danger" onclick="removeChild(${idx},${ci})">✕</button>`;
+        list.appendChild(cr);
+      });
+    }
+  });
+
+  updateBadge(totalBad);
+}
+
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+function addItem(isParent) { items.push({isParent,code:'',desc:'',partNo:'',qty:'',uom:'pcs',children:[]}); renderBom(); }
+function addChild(pi) { items[pi].children.push({code:'',desc:'',partNo:'',qty:'',uom:'pcs'}); renderBom(); }
+function removeItem(i) { items.splice(i,1); renderBom(); }
+function removeChild(pi,ci) { items[pi].children.splice(ci,1); renderBom(); }
+
+// ─── HTML Email Generator ────────────────────────────────
+function g(id) { return (document.getElementById(id)||{}).value||''; }
+
+function buildRow(num, code, desc, partNo, qty, uom, isParent, prNo, delivery) {
+  const bg = isParent ? 'background:#DEEAF6;' : 'background:white;';
+  return `<tr>
+  <td valign=top style='border:solid windowtext 1.0pt;border-top:none;${bg}padding:0cm 5.4pt 0cm 5.4pt;height:34.9pt'><p align=center style='text-align:center;margin:0'><span style='font-size:12.0pt;color:black'>${num}</span></p></td>
+  <td valign=top style='border-top:none;border-left:none;border-bottom:solid windowtext 1.0pt;border-right:solid windowtext 1.0pt;${bg}padding:0cm 5.4pt 0cm 5.4pt;height:34.9pt'><p align=center style='text-align:center;margin:0'><span style='font-size:12.0pt;color:black'>${code}</span></p></td>
+  <td valign=top style='border-top:none;border-left:none;border-bottom:solid windowtext 1.0pt;border-right:solid windowtext 1.0pt;${bg}padding:0cm 5.4pt 0cm 5.4pt;height:34.9pt'><p style='margin:0'><span style='font-size:12.0pt;color:black'>${desc}</span></p></td>
+  <td valign=top style='border-top:none;border-left:none;border-bottom:solid windowtext 1.0pt;border-right:solid windowtext 1.0pt;${bg}padding:0cm 5.4pt 0cm 5.4pt;height:34.9pt'><p align=center style='text-align:center;margin:0'><span style='font-size:12.0pt;color:black'>${partNo||'&nbsp;'}</span></p></td>
+  <td valign=top style='border-top:none;border-left:none;border-bottom:solid windowtext 1.0pt;border-right:solid windowtext 1.0pt;${bg}padding:0cm 0cm 0cm 0cm;height:34.9pt'><p align=center style='text-align:center;margin:0'><span style='font-size:12.0pt;color:black'>${qty}</span></p></td>
+  <td valign=top style='border-top:none;border-left:none;border-bottom:solid windowtext 1.0pt;border-right:solid windowtext 1.0pt;${bg}padding:0cm 0cm 0cm 0cm;height:34.9pt'><p align=center style='text-align:center;margin:0'><span style='font-size:12.0pt;color:black'>${uom}</span></p></td>
+  <td valign=top style='border-top:none;border-left:none;border-bottom:solid windowtext 1.0pt;border-right:solid windowtext 1.0pt;${bg}padding:0cm 0cm 0cm 0cm;height:34.9pt'><p align=center style='text-align:center;margin:0'><span style='font-size:12.0pt'>&nbsp;</span></p></td>
+  <td valign=top style='border-top:none;border-left:none;border-bottom:solid windowtext 1.0pt;border-right:solid windowtext 1.0pt;${bg}padding:0cm 0cm 0cm 0cm;height:34.9pt'><p align=center style='text-align:center;margin:0'><b><span style='font-size:12.0pt;color:black'>${delivery}</span></b></p></td>
+  <td valign=top style='border-top:none;border-left:none;border-bottom:solid windowtext 1.0pt;border-right:solid windowtext 1.0pt;${bg}padding:0cm 0cm 0cm 0cm;height:34.9pt'><p align=center style='text-align:center;margin:0'><b><span style='font-size:12.0pt;color:black'>${prNo}</span></b></p></td>
+ </tr>`;
+}
+
+function generateEmailHtml() {
+  const pr=g('fPR'), delivery=g('fDelivery'), intranet=g('fIntranet');
+
+  let rows = '';
+  let dn = 0;
+  items.forEach(item => {
+    dn++;
+    rows += buildRow(dn, item.code, item.desc, item.partNo, item.qty, item.uom, item.isParent, pr, delivery);
+    if (item.isParent && item.children) {
+      item.children.forEach((c, ci) => {
+        rows += buildRow(`${dn}.${ci+1}`, c.code, c.desc, c.partNo, c.qty, c.uom, false, pr, delivery);
+      });
+    }
+  });
+
+  return `<p><b><span style='font-size:12.0pt;color:#4472C4'>Dear All,</span></b></p>
+<p>&nbsp;</p>
+<p style='margin-bottom:12.0pt'><b><span style='font-size:12.0pt;color:#4472C4'>New T-Job. <u>Raise ${pr}</u></span></b></p>
+<table border=0 cellspacing=0 cellpadding=0 style='border-collapse:collapse'>
+ <tr><td width=270 valign=top style='width:202.2pt;border:solid windowtext 1.0pt;background:#CCCCCC;padding:0cm 5.4pt 0cm 5.4pt'><p style='margin:0'><b><span style='font-size:12.0pt;color:black'>Cust. PO#</span></b></p></td><td width=538 valign=top style='width:403.2pt;border:solid windowtext 1.0pt;border-left:none;background:#CCCCCC;padding:0cm 5.4pt 0cm 5.4pt'><p style='margin:0'><b><span style='font-size:12.0pt;color:black'>${g('fPO')}</span></b></p></td></tr>
+ <tr><td valign=top style='border:solid windowtext 1.0pt;border-top:none;padding:0cm 5.4pt 0cm 5.4pt'><p style='margin:0'><b><span style='font-size:12.0pt;color:black'>Cust. PO Date</span></b></p></td><td valign=top style='border-top:none;border-left:none;border-bottom:solid windowtext 1.0pt;border-right:solid windowtext 1.0pt;padding:0cm 5.4pt 0cm 5.4pt'><p style='margin:0'><b><span style='font-size:12.0pt'>${g('fPODate')}</span></b></p></td></tr>
+ <tr><td valign=top style='border:solid windowtext 1.0pt;border-top:none;background:#CCCCCC;padding:0cm 5.4pt 0cm 5.4pt'><p style='margin:0'><b><span style='font-size:12.0pt;color:black'>Customer</span></b></p></td><td valign=top style='border-top:none;border-left:none;border-bottom:solid windowtext 1.0pt;border-right:solid windowtext 1.0pt;background:#CCCCCC;padding:0cm 5.4pt 0cm 5.4pt'><p style='margin:0'><b><span style='font-size:12.0pt;color:black'>${g('fCustomer')}</span></b></p></td></tr>
+ <tr><td valign=top style='border:solid windowtext 1.0pt;border-top:none;padding:0cm 5.4pt 0cm 5.4pt'><p style='margin:0'><b><span style='font-size:12.0pt;color:black'>AFA Quotation No</span></b></p></td><td valign=top style='border-top:none;border-left:none;border-bottom:solid windowtext 1.0pt;border-right:solid windowtext 1.0pt;padding:0cm 5.4pt 0cm 5.4pt'><p style='margin:0'><b><span style='font-size:12.0pt'>${g('fQuote')}</span></b></p></td></tr>
+ <tr><td valign=top style='border:solid windowtext 1.0pt;border-top:none;background:#CCCCCC;padding:0cm 5.4pt 0cm 5.4pt'><p style='margin:0'><b><span style='font-size:12.0pt;color:black'>New Job// Intranet ID</span></b></p></td><td valign=top style='border-top:none;border-left:none;border-bottom:solid windowtext 1.0pt;border-right:solid windowtext 1.0pt;background:#CCCCCC;padding:0cm 5.4pt 0cm 5.4pt'><p style='margin:0'><b><span style='font-size:12.0pt;color:black'>${intranet}</span></b></p></td></tr>
+ <tr><td valign=top style='border:solid windowtext 1.0pt;border-top:none;padding:0cm 5.4pt 0cm 5.4pt'><p style='margin:0'><b><span style='font-size:12.0pt;color:black'>Engineer in charge</span></b></p></td><td valign=top style='border-top:none;border-left:none;border-bottom:solid windowtext 1.0pt;border-right:solid windowtext 1.0pt;padding:0cm 5.4pt 0cm 5.4pt'><p style='margin:0'><b><span style='font-size:12.0pt'>${g('fEngineer')}</span></b></p></td></tr>
+ <tr><td valign=top style='border:solid windowtext 1.0pt;border-top:none;background:#CCCCCC;padding:0cm 5.4pt 0cm 5.4pt'><p style='margin:0'><b><span style='font-size:12.0pt;color:black'>Status</span></b></p></td><td valign=top style='border-top:none;border-left:none;border-bottom:solid windowtext 1.0pt;border-right:solid windowtext 1.0pt;background:#CCCCCC;padding:0cm 5.4pt 0cm 5.4pt'><p style='margin:0'><b><span style='font-size:12.0pt;color:black'>${g('fStatus')}</span></b></p></td></tr>
+ <tr><td valign=top style='border:solid windowtext 1.0pt;border-top:none;background:#CCCCCC;padding:0cm 5.4pt 0cm 5.4pt'><p style='margin:0'><b><span style='font-size:12.0pt;color:black'>In house assembly required</span></b></p></td><td valign=top style='border-top:none;border-left:none;border-bottom:solid windowtext 1.0pt;border-right:solid windowtext 1.0pt;background:#CCCCCC;padding:0cm 5.4pt 0cm 5.4pt'><p style='margin:0'><b><span style='font-size:12.0pt;color:black'>${g('fAssembly')}</span></b></p></td></tr>
+</table>
+<p>&nbsp;</p>
+<table border=0 cellspacing=0 cellpadding=0 style='border-collapse:collapse;width:100%'>
+ <tr style='height:60.3pt'>
+  <td width=51 style='border:solid windowtext 1.0pt;background:silver;padding:0cm 5.4pt 0cm 5.4pt;height:60.3pt'><p align=center style='text-align:center;margin:0'><b><span style='font-size:12.0pt;color:black'>No.</span></b></p></td>
+  <td width=94 style='border:solid windowtext 1.0pt;border-left:none;background:silver;padding:0cm 5.4pt 0cm 5.4pt;height:60.3pt'><p align=center style='text-align:center;margin:0'><b><span style='font-size:12.0pt;color:black'>AFA Code</span></b></p></td>
+  <td style='border:solid windowtext 1.0pt;border-left:none;background:silver;padding:0cm 5.4pt 0cm 5.4pt;height:60.3pt'><p align=center style='text-align:center;margin:0'><b><span style='font-size:12.0pt;color:black'>Parts Description</span></b></p></td>
+  <td width=232 style='border:solid windowtext 1.0pt;border-left:none;background:silver;padding:0cm 5.4pt 0cm 5.4pt;height:60.3pt'><p align=center style='text-align:center;margin:0'><b><span style='font-size:12.0pt;color:black'>Drawing No/ Part No</span></b></p></td>
+  <td width=84 style='border:solid windowtext 1.0pt;border-left:none;background:silver;padding:0cm 0cm 0cm 0cm;height:60.3pt'><p align=center style='text-align:center;margin:0'><b><span style='font-size:12.0pt;color:black'>Qty. Order</span></b></p></td>
+  <td width=194 style='border:solid windowtext 1.0pt;border-left:none;background:silver;padding:0cm 0cm 0cm 0cm;height:60.3pt'><p align=center style='text-align:center;margin:0'><b><span style='font-size:12.0pt;color:black'>UOM</span></b></p></td>
+  <td width=189 style='border:solid windowtext 1.0pt;border-left:none;background:silver;padding:0cm 0cm 0cm 0cm;height:60.3pt'><p align=center style='text-align:center;margin:0'><b><span style='font-size:12.0pt;color:black'>Remarks<br>(Internal Use only)</span></b></p></td>
+  <td width=217 style='border:solid windowtext 1.0pt;border-left:none;background:silver;padding:0cm 0cm 0cm 0cm;height:60.3pt'><p align=center style='text-align:center;margin:0'><b><span style='font-size:12.0pt;color:black'>Estimate Delivery Date<br>(Request from customer)</span></b></p></td>
+  <td width=95 style='border:solid windowtext 1.0pt;border-left:none;background:silver;padding:0cm 0cm 0cm 0cm;height:60.3pt'><p align=center style='text-align:center;margin:0'><b><span style='font-size:12.0pt;color:black'>PR No.</span></b></p></td>
+ </tr>
+${rows}
+</table>`;
+}
+
+// ─── Preview & Copy ──────────────────────────────────────
+function buildPreview() {
+  document.getElementById('previewBox').innerHTML = `<div style="font-family:Calibri,sans-serif">` + generateEmailHtml() + `</div>`;
+}
+
+function copyHtml() {
+  // Validate all codes before allowing copy
+  const badItems = [];
+  let dn = 0;
+  items.forEach(item => {
+    dn++;
+    if (!codeValid(item.code)) badItems.push(`Row ${dn}: "${item.code}" (${item.desc.slice(0,25)})`);
+    (item.children||[]).forEach((c, ci) => {
+      if (!codeValid(c.code)) badItems.push(`Row ${dn}.${ci+1}: "${c.code}" (${c.desc.slice(0,25)})`);
+    });
+  });
+
+  if (badItems.length > 0) {
+    const btn = document.getElementById('copyBtn');
+    btn.style.background = '#c62828';
+    btn.style.borderColor = '#c62828';
+    btn.textContent = `⚠ Fix ${badItems.length} invalid code(s) first`;
+    setTimeout(() => {
+      btn.style.background = ''; btn.style.borderColor = '';
+      btn.textContent = '📋 Copy & paste into Outlook';
+    }, 3000);
+    alert(`Cannot copy — the following AFA codes are not 8 digits:\n\n${badItems.join('\n')}\n\nPlease fix them in the Edit Form tab first.`);
+    return;
+  }
+
+  const htmlContent = generateEmailHtml();
+  const btn = document.getElementById('copyBtn');
+
+  // Wrap in a full HTML document so clipboard has proper context for Outlook
+  const fullHtml = `<html><head><meta charset="utf-8"></head><body style="font-family:Calibri,sans-serif">${htmlContent}</body></html>`;
+
+  // Use ClipboardItem with text/html so Outlook pastes rendered HTML, not raw code
+  if (navigator.clipboard && window.ClipboardItem) {
+    const blob = new Blob([fullHtml], { type: 'text/html' });
+    const item = new ClipboardItem({ 'text/html': blob });
+    navigator.clipboard.write([item])
+      .then(() => {
+        btn.textContent = '✓ Copied! Open Outlook → new email → click body → Ctrl+V';
+        btn.style.background = '#2e7d32';
+        btn.style.borderColor = '#2e7d32';
+        setTimeout(() => {
+          btn.textContent = '📋 Copy & paste into Outlook';
+          btn.style.background = ''; btn.style.borderColor = '';
+        }, 4000);
+      })
+      .catch(() => fallbackCopy(fullHtml, btn));
+  } else {
+    fallbackCopy(fullHtml, btn);
+  }
+}
+
+function fallbackCopy(fullHtml, btn) {
+  // Render into a hidden div and use execCommand('copy') which copies rich HTML
+  const div = document.createElement('div');
+  div.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;font-family:Calibri,sans-serif';
+  div.innerHTML = generateEmailHtml();
+  document.body.appendChild(div);
+
+  const range = document.createRange();
+  range.selectNodeContents(div);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+
+  try {
+    document.execCommand('copy');
+    btn.textContent = '✓ Copied! Open Outlook → new email → click body → Ctrl+V';
+    btn.style.background = '#2e7d32';
+    btn.style.borderColor = '#2e7d32';
+    setTimeout(() => {
+      btn.textContent = '📋 Copy & paste into Outlook';
+      btn.style.background = ''; btn.style.borderColor = '';
+    }, 4000);
+  } catch(e) {
+    btn.textContent = '✗ Copy failed — try a different browser';
+    setTimeout(() => { btn.textContent = '📋 Copy & paste into Outlook'; }, 3000);
+  }
+
+  sel.removeAllRanges();
+  document.body.removeChild(div);
+}
+
+// Expose all functions to global scope (required for onclick handlers with type=module)
+Object.assign(window, {
+  saveApiKey, switchTab, pasteFromClipboard, handleDrop, handleFiles,
+  removePhoto, extractData, addItem, addChild, removeItem, removeChild,
+  buildPreview, copyHtml
+});
+</script>
+</body>
+</html>
